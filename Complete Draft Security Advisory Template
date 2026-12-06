@@ -3,19 +3,24 @@ Got it — this is the **GitHub Security Advisory draft form**, and I’ll help 
 ---
 
 ## 📋 Complete Draft Security Advisory Template
+
 You can copy/paste these directly into each field:
 
 ### 1. Advisory Details
+
 | Field | Example Content |
-|---|---|
+| --- | --- |
 | **Title** | `[Critical] Remote Code Execution in Example Application — Unauthenticated Endpoint` |
 | **CVE ID** | Leave blank → GitHub will reserve one for you, or enter if already assigned |
 | **Summary** | A critical remote code execution vulnerability has been identified in the authentication module of the Example Application. An unauthenticated attacker can send a specially crafted request to execute arbitrary system commands via the `/api/v1/run` endpoint. This affects versions prior to 1.2.3 and allows full system compromise. |
 | **Description** | The vulnerability exists due to insufficient input validation and sanitization in the command-processing routine. User-supplied input is passed directly to an OS shell without escaping or filtering. This permits injection of additional shell metacharacters and commands. The issue is present in the file `src/routes/commands.js` where the `exec()` function is called with unsanitized parameters. |
 | **Proof of concept** | ```bash
+
 # PoC exploit — replace target
-curl -X POST http://TARGET/api/v1/run \
+
+curl -X POST <http://TARGET/api/v1/run> \
   -d "cmd=id; cat /etc/passwd"
+
 ```
 This request executes the injected commands and returns output in the response. |
 | **Impact** | Successful exploitation allows unauthenticated remote attackers to execute arbitrary operating system commands, obtain sensitive information, modify configuration, or compromise the entire affected system. In environments with elevated service privileges, this can lead to full infrastructure takeover. |
