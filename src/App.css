@@ -1,0 +1,58 @@
+main {
+  width: min(720px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 72px 0;
+  text-align: left;
+}
+
+header {
+  margin-bottom: 32px;
+}
+
+header > p:last-child {
+  max-width: 60ch;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.repository-card {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--social-bg);
+  box-shadow: var(--shadow);
+}
+
+.repository-card h2 {
+  margin-bottom: 12px;
+}
+
+.repository-card dl {
+  display: flex;
+  gap: 32px;
+  margin: 24px 0;
+}
+
+.repository-card dt {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.repository-card dd {
+  margin: 4px 0 0;
+  color: var(--text-h);
+  font-weight: 700;
+}
+
+.repository-card a {
+  color: var(--accent);
+  font-weight: 700;
+}
