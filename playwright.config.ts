@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-
+export default defineConfig({
 const isCI = !!process.env.CI;
 
 export default defineConfig({
@@ -25,7 +25,14 @@ export default defineConfig({
     actionTimeout: 10_000,
     navigationTimeout: 30_000,
   },
-
+expect: {
+    toHaveScreenshot: {
+      maxDiffPixelRatio: 0.02,
+      threshold: 0.2,
+      animations: 'disabled',
+      caret: 'hide',
+    },
+  },
   projects: [
     { name: 'setup:auth', testMatch: /setup\/.*\.setup\.ts/ },
 
@@ -46,6 +53,35 @@ export default defineConfig({
       name: 'webkit',
       use: { ...devices['Desktop Safari'], storageState: 'playwright/.auth/user.json' },
       dependencies: ['setup:auth'],
+{
+      name: 'visual-chromium-light',
+      testDir: './tests/visual',
+      use: {
+        ...devices['Desktop Chrome'],
+        colorScheme: 'light',
+        viewport: { width: 1440, height: 900 },
+      },
+      snapshotPathTemplate:
+        '{testDir}/__screenshots__/{projectName}/{testFilePath}/{arg}{ext}',
+    },
+    {
+      name: 'visual-chromium-dark',
+      testDir: './tests/visual',
+      use: {
+        ...devices['Desktop Chrome'],
+        colorScheme: 'dark',
+        viewport: { width: 1440, height: 900 },
+      },
+      snapshotPathTemplate:
+        '{testDir}/__screenshots__/{projectName}/{testFilePath}/{arg}{ext}',
+    },
+    {
+      name: 'visual-mobile',
+      testDir: './tests/visual',
+      use: { ...devices['Pixel 7'] },
+      snapshotPathTemplate:
+        '{testDir}/__screenshots__/{projectName}/{testFilePath}/{arg}{ext}',
+    
     },
   ],
 });
