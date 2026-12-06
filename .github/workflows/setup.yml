@@ -1,0 +1,43 @@
+- name: AI triage
+  if: ${{ !cancelled() }}
+  env:
+    OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    OPENAI_MODEL: gpt-4o-mini
+  run: node scripts/ai-triage.mjs
+
+- name: Post triage to PR comment
+  if: github.event_name == 'pull_request'
+  uses: actions/github-script@v7
+  with:
+    script: |
+      const fs = require('fs');
+      if (!fs.existsSync('test-results/ai-triage.json')) return;
+      const rows = JSON.parse(fs.readFileSync('test-results/ai-triage.json', 'utf8'));
+
+      const emoji = {
+        TIMEOUT: '⏱️',
+        SELECTOR_NOT_FOUND: '🔍',
+        DATA_COLLISION: '🗃️',
+        AUTH_EXPIRED: '🔐',
+        NETWORK_ERROR: '🌐',
+        FLAKY_TIMING: '🎲',
+        ACTUAL_BUG: '🐛',
+        ASSERTION_MISMATCH: '⚠️',
+        UNKNOWN: '❓',
+      };
+
+      const body = [
+        '### 🤖 AI Triage',
+        '',
+        '| Category | Test | Confidence | Suggestion |',
+        '|----------|------|-----------|------------|',
+        ...rows.map(r =>
+          `| ${emoji[r.triage.category]} ${r.triage.category} | \`${r.title}\` | ${(r.triage.confidence*100).toFixed(0)}% | ${r.triage.suggestion} |`
+        ),
+      ].join('\n');
+
+      await github.rest.issues.createComment({
+        ...context.repo,
+        issue_number: context.issue.number,
+        body,
+      });
