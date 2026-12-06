@@ -1,4 +1,21 @@
-# ---- Dependencies ----
+# Playwright
+/test-results/
+/blob-report/
+/playwright-report/
+/playwright/.auth/
+/playwright/.cache/
+
+# Visual baselines – เก็บไว้ (ห้าม ignore)
+!/tests/visual/__screenshots__/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/# ---- Dependencies ----
 node_modules/
 .pnpm-store/
 .pnp
