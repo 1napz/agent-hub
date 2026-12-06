@@ -1,41 +1,45 @@
 {
-  "chat.editor.localAgent.enabled": true,
-  "chat.defaultToCopilotHarness": false,
-  "chat.editor.preferCopilotHarness": false
-}
-  // กำหนดตำแหน่ง Python Interpreter ไปยัง Virtual Environment (.venv) ของโปรเจกต์
-{
-  "python.defaultInterpreterPath": "$`{workspaceFolder}/.venv/bin/python",
-
-  // ตั้งค่าการจัดฟอร์แมตโค้ดอัตโนมัติเมื่อบันทึกไฟล์ด้วย Black
-  "[python]": {
-    "editor.formatOnSave": true,
-    "editor.defaultFormatter": "ms-python.black-formatter",
-    "editor.tabSize": 4,
-    "editor.insertSpaces": true
-  },
-  "python.formatting.provider": "black",
-
-  // เปิดใช้งานการตรวจเช็คข้อผิดพลาดและไวยากรณ์ด้วย Pylint
-  "python.linting.enabled": true,
-  "python.linting.pylintEnabled": true,
-
-  // ระบบวิเคราะห์โค้ด (Pylance): แนะนำคำสั่ง import อัตโนมัติและตรวจ Type ระดับพื้นฐาน
-  "python.analysis.autoImportCompletions": true,
-  "python.analysis.typeCheckingMode": "basic",
-
-  // การทำความสะอาดไฟล์เมื่อบันทึก
-  "files.trimTrailingWhitespace": true,
+  "files.eol": "\n",
   "files.insertFinalNewline": true,
-
-  // ซ่อนโฟลเดอร์ระบบและไฟล์แคชของ Python เพื่อไม่ให้รกตาใน File Explorer
-  "files.exclude": {
-    "**/__pycache__": true,
-    "**/.pytest_cache": true,
-    "**/.git": true
+  "files.trimTrailingWhitespace": true,
+  "editor.tabSize": 2,
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
   },
-  "search.exclude": {
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "[python]": {
+    "editor.tabSize": 4
+  },
+  "[yaml]": {
+    "editor.tabSize": 2
+  },
+  "[json]": {
+    "editor.tabSize": 2
+  },
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "chat.instructionsFilesLocations": {
+    ".vscode/instructions": true
+  },
+  "chat.promptFilesLocations": {
+    ".vscode/prompts": true
+  },
+  "files.exclude": {
+    "**/.git": true,
+    "**/node_modules": true,
+    "**/.next": true,
+    "**/dist": true,
     "**/__pycache__": true,
     "**/.pytest_cache": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/__pycache__": true
   }
 }
