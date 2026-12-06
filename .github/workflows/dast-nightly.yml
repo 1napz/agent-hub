@@ -1,0 +1,53 @@
+dast:
+  if: github.event_name == 'schedule'
+  runs-on: ubuntu-latest
+  needs: prepare
+  services:
+    postgres:
+      image: postgres:16-alpine
+      env:
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: postgres
+        POSTGRES_DB: app
+      options: >-
+        --health-cmd="pg_isready -U postgres"
+        --health-interval=5s
+        --health-retries=10
+    zap:
+      image: ghcr.io/zaproxy/zaproxy:stable
+      options: >-
+        --health-cmd="curl -s http://localhost:8080/JSON/core/view/version/?apikey=zap-api-key"
+        --health-interval=5s
+        --health-retries=20
+      # ZAP ต้องรัน command พิเศษเพื่อเปิด api key
+  steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with: { node-version: 20, cache: npm }
+    - run: npm ci
+    - run: npx prisma generate
+
+    - uses: actions/download-artifact@v4
+      with: { name: db-dump }
+    - run: pg_restore -h postgres -U postgres -d app --clean --if-exists db.dump
+      env: { PGPASSWORD: postgres }
+
+    # สตาร์ท API + auth setup (สั้นๆ ใช้ project เดียว)
+    - name: Auth setup
+      run: npx playwright test --project=setup:auth
+      env: { BASE_URL: http://localhost:3000 }
+
+    - name: Run ZAP scan
+      env:
+        BASE_URL: http://localhost:3000
+        ZAP_API_URL: http://zap:8080
+        ZAP_API_KEY: zap-api-key
+      run: node zap/scan.mjs
+
+    - name: Upload ZAP report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: zap-report
+        path: zap-reports/
+        retention-days: 30
