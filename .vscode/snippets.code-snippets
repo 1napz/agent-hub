@@ -1,0 +1,49 @@
+{
+  "TypeScript API handler skeleton": {
+    "scope": "typescript",
+    "prefix": "api-handler",
+    "body": [
+      "export async function ${1:handler}(request: Request): Promise<Response> {",
+      "  try {",
+      "    // Validate untrusted input before calling application services.",
+      "    const result = await ${2:serviceCall}();",
+      "    return Response.json({ data: result });",
+      "  } catch (error: unknown) {",
+      "    console.error(\"Request failed\", error instanceof Error ? error.name : \"UnknownError\");",
+      "    return Response.json({ error: \"Internal server error\" }, { status: 500 });",
+      "  }",
+      "}"
+    ],
+    "description": "Typed API handler skeleton; adapt to the project's framework and error contract."
+  },
+  "Python service class": {
+    "scope": "python",
+    "prefix": "py-service",
+    "body": [
+      "class ${1:Service}:",
+      "    def __init__(self) -> None:",
+      "        pass",
+      "",
+      "    async def execute(self) -> dict[str, object]:",
+      "        # Validate inputs and enforce authorization at the service boundary.",
+      "        return {}"
+    ],
+    "description": "Minimal typed Python service skeleton."
+  },
+  "Pytest test": {
+    "scope": "python",
+    "prefix": "pytest-test",
+    "body": [
+      "def test_${1:behavior}() -> None:",
+      "    # Arrange",
+      "    ${2:subject} = ${3:None}",
+      "",
+      "    # Act",
+      "    result = ${4:subject}",
+      "",
+      "    # Assert",
+      "    assert result is not None"
+    ],
+    "description": "Arrange-Act-Assert pytest skeleton."
+  }
+}
