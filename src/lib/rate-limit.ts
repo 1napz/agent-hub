@@ -11,4 +11,4 @@ export async function rateLimit(ip: string) {
     throw new Error("ยิงเยอะไปครับ รอ 1 นาทีนะ");
   }
   return true;
-}
+} No newline at end of file

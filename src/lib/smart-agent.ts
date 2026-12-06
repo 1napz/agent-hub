@@ -15,4 +15,4 @@ export const smartAgent = {
   temperature: 0.2,
   retry: 3,
   enable_cache: true // เปิด cache openrouter
-}
+} No newline at end of file

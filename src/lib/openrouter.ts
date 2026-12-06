@@ -1,3 +1,4 @@
+@@ -1,23 +0,0 @@
 export async function callOpenRouter({messages, model}) {
   return await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
@@ -20,4 +21,4 @@ export async function callOpenRouter({messages, model}) {
       response_format: { type: "json_object" } // ลด token อธิบาย
     })
   })
-}
+} No newline at end of file

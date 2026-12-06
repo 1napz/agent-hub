@@ -24,4 +24,4 @@ export function requireApiKey(
       "Valid API credentials are required",
     );
   }
-}
+}s
