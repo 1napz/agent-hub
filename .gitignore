@@ -67,3 +67,8 @@ prisma/migrations/
 .cache/
 tmp/
 temp/
+
+# Remove .bak files
+*.bak
+*.backup
+*.old
