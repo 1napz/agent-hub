@@ -1,0 +1,8 @@
+{
+  "name": "Agent Hub - Backend",
+  "description": "Project profile manifest for backend work; not a native VS Code exported profile.",
+  "extensions": ["ms-python.python", "ms-python.debugpy", "ms-python.vscode-pylance", "redhat.vscode-yaml", "GitHub.copilot", "GitHub.copilot-chat"],
+  "recommendedTasks": ["Python: Pytest (if configured)", "Workspace: Validate", "Workspace: Check Tools"],
+  "focus": ["Python", "FastAPI", "API contracts", "pytest"],
+  "verification": "Confirm Python project root, interpreter, ASGI import path, and pytest configuration before execution."
+}
