@@ -113,7 +113,8 @@
     "cross-spawn": ">=7.1.1",
     "source-map-js": ">=1.2.2",
     "follow-redirects": ">=1.16.2",
-    "ws": ">=8.23.0"
+    "ws": ">=8.23.0",
+    "minimatch": ">=11.0.8"
   },
   "devDependencies": {
     "@eslint/js": "^9.19.0",
@@ -147,6 +148,7 @@
     "react-router": ">=7.18.5",
     "follow-redirects": ">=1.16.2",
     "zod": ">=4.6.6",
-    "ws": ">=8.23.0"
+    "ws": ">=8.23.0",
+    "minimatch": ">=11.0.8"
   }
 }
