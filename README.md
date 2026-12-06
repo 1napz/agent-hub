@@ -1,6 +1,7 @@
 ✨ Enhanced README.md — Copy & Paste Directly
  
-markdown  
+markdown
+  
 # agent-hub
 
 [![CI](https://github.com/zyntromedia/agent-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/zyntromedia/agent-hub/actions/workflows/ci.yml)
@@ -219,6 +220,23 @@ make visual-test
    - `OPENAI_API_KEY` (optional, สำหรับ AI triage)
 4. Push → workflow จะรันอัตโนมัติ
 
+### 8. Quick cleanup commands
+# Remove the .bak file
+git rm core/plugins/registry.ts.bak
+git commit -m "chore: remove baked config file"
+
+# Update .gitignore
+echo "*.bak" >> .gitignore
+echo "*.backup" >> .gitignore
+git add .gitignore
+git commit -m "chore: add backup files to .gitignore"
+
+typescript
+
+Copy
+    });
+  },
+});
 ---
 
 ## โครงสร้างโปรเจกต์
@@ -772,7 +790,8 @@ Variable Scope Description
  
 🐳 Docker Deployment
  
-bash  
+bash
+  
 # Build production image
 docker build -t agent-hub:latest .
 
@@ -792,7 +811,8 @@ Image size: ~25 MB · Runs as non-root user · SPA routing built-in
  
 ☸️ Kubernetes Deployment
  
-bash  
+bash
+  
 # Apply namespace first
 kubectl apply -f k8s-namespace.yaml
 
@@ -836,7 +856,8 @@ API Security ( api-security.yml ) PR API endpoint vulnerability scanning
  
 📂 Project Structure
  
-plaintext  
+plaintext
+  
 agent-hub/
 ├── src/                      # React application source
 ├── public/                   # Static assets
@@ -871,7 +892,8 @@ agent-hub/
  
 We welcome contributions! Here's how:
  
-bash  
+bash
+  
 # 1. Create your branch
 git checkout -b feature/amazing-feature
 
