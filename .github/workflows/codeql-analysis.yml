@@ -1,6 +1,6 @@
 name: CodeQL Security Analysis
 
-run-name: CodeQL • ${{ matrix.language }}
+run-name: CodeQL • ${{ github.event_name }}
 
 on:
   push:
@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyze
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -32,7 +32,9 @@ jobs:
       matrix:
         include:
           - language: javascript-typescript
-            build-mode: none  # No build needed for interpreted JS/TS
+            build-mode: none
+          - language: python
+            build-mode: none
 
     steps:
       - name: Checkout repository
@@ -45,7 +47,6 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
-          config-file: ./.github/codeql/codeql-config.yml
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4

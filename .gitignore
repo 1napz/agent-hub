@@ -35,6 +35,10 @@ test-results/
 playwright-report/
 blob-reports/
 coverage/
+coverage.xml
+.coverage
+__pycache__/
+.pytest_cache/
 *.lcov
 
 # Baked / backup files
