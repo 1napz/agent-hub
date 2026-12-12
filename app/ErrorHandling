@@ -1,0 +1,15 @@
+import {
+  UnauthorizedError,
+  BadRequestError,
+  MessageNotFoundError,
+} from '@vercel/queue';
+ 
+try {
+  await send('orders', payload);
+} catch (error) {
+  if (error instanceof UnauthorizedError) {
+    // Invalid or expired token
+  } else if (error instanceof BadRequestError) {
+    // Invalid request parameters
+  }
+}

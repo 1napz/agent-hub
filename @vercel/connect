@@ -1,0 +1,11 @@
+type ConnectTokenSubject =
+  | { type: 'app' }
+  | { type: 'user'; id: string; issuer?: string }
+  | {
+      type: 'jwt-bearer';
+      sub: string;
+      iss?: string;
+      aud?: string;
+      additionalClaims?: Record<string, unknown>;
+    }
+  | { type?: 'token'; token: string };

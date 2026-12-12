@@ -1,0 +1,204 @@
+yaml
+name: Mobile Regression
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+
+  pull_request:
+
+jobs:
+
+  mobile-tests:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        project:
+          - android-chrome
+          - android-edge
+          - android-firefox
+          - iphone-safari
+          - ipad-safari
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps
+
+      - name: Run Playwright
+        run: |
+          TEST_ENV=ci \
+          npx playwright test \
+          --project=${{ matrix.project }}
+
+      # Upload blob report
+      - name: Upload Blob Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-${{ matrix.project }}
+          path: blob-report
+
+      # Upload JSON results
+      - name: Upload Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.project }}
+          path: test-results/results.json
+
+      # Upload HTML report
+      - name: Upload Browser Report
+        if: always()
+        id: upload-browser-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.project }}
+          path: playwright-report
+          retention-days: 14
+
+      # Upload traces
+      - name: Upload Browser Traces
+        if: always()
+        id: upload-browser-trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: traces-${{ matrix.project }}
+          path: test-results
+          retention-days: 14
+
+      # Metadata
+      - name: Save Metadata
+        if: always()
+        run: |
+
+          mkdir -p metadata
+
+          cat > metadata/report.json <<EOF
+          {
+            "browser":"${{ matrix.project }}",
+            "reportArtifactId":"${{ steps.upload-browser-report.outputs.artifact-id }}",
+            "traceArtifactId":"${{ steps.upload-browser-trace.outputs.artifact-id }}"
+          }
+          EOF
+
+      - name: Upload Metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: metadata-${{ matrix.project }}
+          path: metadata/report.json
+
+  merge-reports:
+
+    if: always()
+
+    needs:
+      - mobile-tests
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      # Download blob reports
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blob-*
+          path: all-blob-reports
+          merge-multiple: true
+
+      # Download results
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: all-results
+
+      # Download metadata
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: metadata-*
+          path: metadata
+
+      # Merge reports
+      - name: Merge Reports
+        run: |
+          npx playwright merge-reports \
+            --reporter html \
+            all-blob-reports
+
+      # Upload combined report
+      - name: Upload Combined Report
+        id: upload-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-playwright-report
+          path: playwright-report
+          retention-days: 30
+
+      - name: Publish Summary
+        if: always()
+        shell: bash
+        run: |
+
+          REPORT_ID="${{ steps.upload-report.outputs.artifact-id }}"
+
+          REPORT_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts/${REPORT_ID}"
+
+          TOTAL_PASSED=0
+          TOTAL_FAILED=0
+          TOTAL_FLAKY=0
+          TOTAL_SKIPPED=0
+
+          echo "# 📱 Mobile Browser Matrix" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          echo "| Browser | Status | Passed | Failed | Flaky | Report | Trace |" >> $GITHUB_STEP_SUMMARY
+          echo "|----------|----------|----------|----------|----------|----------|----------|" >> $GITHUB_STEP_SUMMARY
+
+          for file in $(find all-results -name results.json)
+          do
+
+            BROWSER=$(basename "$(dirname "$file")")
+            BROWSER=${BROWSER#results-}
+
+            PASSED=$(jq '.stats.expected // 0' "$file")
+            FAILED=$(jq '.stats.unexpected // 0' "$file")
+            FLAKY=$(jq '.stats.flaky // 0' "$file")
+            SKIPPED=$(jq '.stats.skipped // 0' "$file")
+
+            TOTAL_PASSED=$((TOTAL_PASSED + PASSED))
+            TOTAL_FAILED=$((TOTAL_FAILED + FAILED))
+            TOTAL_FLAKY=$((TOTAL_FLAKY + FLAKY))
+            TOTAL_SKIPPED=$((TOTAL_SKIPPED + SKIPPED))
+
+            if [ "$FAILED" -gt 0 ]; then
+              STATUS="❌ FAIL"
+            elif [ "$FLAKY" -gt 0 ]; then
+              STATUS="⚠️ FLAKY"
+            else
+              STATUS="✅ PASS"
+            fi
+
+            META=$(find metadata -name report.json | xargs c

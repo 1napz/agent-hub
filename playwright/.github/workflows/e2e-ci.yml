@@ -1,0 +1,44 @@
+yaml
+name: Playwright E2E with Traces & Videos
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4 [10]
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci [10]
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium [10, 11]
+
+      - name: Run Playwright Tests
+        run: npx playwright test [10]
+        env:
+          CI: true
+
+      # ── อัปโหลดทั้ง REPORT, TRACES และ VIDEOS ขึ้น GITHUB ARTIFACTS ─────────────
+      - name: Upload Test Artifacts (Reports, Traces & Videos)
+        if: $`{{ !cancelled() }} # อัปโหลดเสมอแม้จะมีเคสล้มเหลว [10]
+        uses: actions/upload-artifact@v4 [8-10]
+        with:
+          name: playwright-execution-artifacts-run-`${{ github.run_number }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 30 # เก็บบันทึกไฟล์ไว้ 30 วัน [10]

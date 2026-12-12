@@ -1,0 +1,38 @@
+
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Project: Lint",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["lint"],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Project: Typecheck",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["typecheck"],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Project: Unit Tests",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["test:unit"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Project: Build",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["build"],
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

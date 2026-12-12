@@ -1,0 +1,17 @@
+# Global owner for everything
+*       @your-github-username
+
+# Security-critical files — require mandatory review
+SECURITY.md                     @your-github-username
+.github/workflows/**            @your-github-username
+.github/dependabot.yml          @your-github-username
+.pre-commit-config.yaml         @your-github-username
+.gitignore                      @your-github-username
+
+# Backend / FastAPI core
+**/*.py                         @your-github-username
+
+# Docker & Infrastructure
+Dockerfile*                     @your-github-username
+docker-compose*.yml            @your-github-username
+*.tf                            @your-github-username

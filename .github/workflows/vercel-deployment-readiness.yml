@@ -1,0 +1,52 @@
+
+name: Vercel Production Readiness
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Production build
+        run: npm run build
+
+      - name: Validate Vercel.  configuration
+  run: python scripts/validate-vercel-config.py
+
+      - name: Run typecheck
+  run: npm run typecheck
+
+- name: Run unit tests
+  run: npm run test:unit
+
+- name: Build frontend
+  run: npm run build
+
+- name: Verify build output
+  run: test -f dist/index.html

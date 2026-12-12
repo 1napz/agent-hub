@@ -1,0 +1,6 @@
+- name: Merge reports
+  run: npx playwright merge-reports --reporter=html ./blob-reports
+
+- name: Build visual gallery
+  if: ${{ !cancelled() }}
+  run: node scripts/build-visual-gallery.mjs

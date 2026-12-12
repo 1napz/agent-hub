@@ -1,0 +1,70 @@
+yaml
+name: Mobile Browser Tests
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+  pull_request:
+
+jobs:
+  mobile-tests:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        project:
+          - android-chrome
+          - android-edge
+          - android-firefox
+          - iphone-safari
+          - ipad-safari
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      - name: Run Tests
+        run: |
+          TEST_ENV=ci \
+          npx playwright test \
+          --project="${{ matrix.project }}"
+
+      - name: Upload Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload Traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traces-${{ matrix.project }}
+          path: test-results/
+          retention-days: 14
+
+          name: Upload HTML Report
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+          name: html-report-${{ matrix.project }}
+    path: playwright-report
+

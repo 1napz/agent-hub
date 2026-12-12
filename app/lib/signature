@@ -1,0 +1,4 @@
+function getConnectorMetadata(
+  connector: string,
+  options?: ConnectOptions,
+): Promise<ConnectorMetadata>;

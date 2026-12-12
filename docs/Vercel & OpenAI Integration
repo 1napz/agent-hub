@@ -1,0 +1,84 @@
+On this page
+
+# Vercel & OpenAI Integration
+
+Vercel integrates with [OpenAI](https://platform.openai.com/overview) to enable developers to build fast, scalable, and secure [AI applications](https://vercel.com/ai).
+
+You can integrate with [any OpenAI model](https://developers.openai.com/api/docs/models) using the [AI SDK](https://ai-sdk.dev), including the following OpenAI models:
+
+- GPT-4o: Understand and generate natural language or code
+- GPT-4.5: Latest language model with enhanced emotional intelligence
+- o3-mini: Reasoning model specialized in code generation and complex tasks
+- DALL·E 3: Generate and edit images from natural language
+- Embeddings: Convert term into vectors
+
+## Getting started
+
+To help you get started, we have built a [variety of AI templates](https://vercel.com/templates/ai) integrating OpenAI with Vercel.
+
+## Getting Your OpenAI API Key
+
+Before you begin, ensure you have an [OpenAI account](https://platform.openai.com/signup). Once registered:
+
+1. ### Navigate to API Keys
+   
+   Log into your [OpenAI Dashboard](https://platform.openai.com/) and [view API keys](https://platform.openai.com/account/api-keys).
+   
+2. ### Generate API Key
+   
+   Click on Create new secret key. Copy the generated API key securely.
+   
+   ![](https://7nyt0uhk7sse4zvn.public.blob.vercel-storage.com/docs-assets/static/docs/openai/env-vars.png)
+   
+   Always keep your API keys confidential. Do not expose them in client-side code. Use [Vercel Environment Variables](/docs/environment-variables) for safe storage and do not commit these values to git.
+   
+3. ### Set Environment Variable
+   
+   Finally, add the `OPENAI_API_KEY` environment variable in your project:
+   
+   .env.local
+   
+   ```
+   OPENAI_API_KEY='sk-...3Yu5'
+   ```
+   
+
+## Building chat interfaces with the AI SDK
+
+Integrating OpenAI into your Vercel project is seamless with the [AI SDK](https://ai-sdk.dev/docs).
+
+Install the AI SDK in your project with your favorite package manager:
+
+pnpmyarnnpmbun
+
+Terminal
+
+```
+pnpm i ai
+```
+
+Terminal
+
+```
+yarn add ai
+```
+
+Terminal
+
+```
+npm i ai
+```
+
+Terminal
+
+```
+bun add ai
+```
+
+You can use the SDK to build AI applications with [React (Next.js)](https://ai-sdk.dev/docs/getting-started/nextjs-app-router), [Vue (Nuxt)](https://ai-sdk.dev/docs/getting-started/nuxt), [Svelte (SvelteKit)](https://ai-sdk.dev/docs/getting-started/svelte), and [Node.js](https://ai-sdk.dev/docs/getting-started/nodejs).
+
+## Using OpenAI Functions with Vercel
+
+The AI SDK also has full support for [OpenAI Functions (tool calling)](https://openai.com/blog/function-calling-and-other-api-updates).
+
+Learn more about using [tools with the AI SDK](https://ai-sdk.dev/docs/foundations/tools).

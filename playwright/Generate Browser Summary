@@ -1,0 +1,77 @@
+bash
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+RESULT_FILE="test-results/results.json"
+SUMMARY_DIR="summary"
+
+mkdir -p "$SUMMARY_DIR"
+
+if [ ! -f "$RESULT_FILE" ]; then
+  echo "results.json not found"
+  exit 1
+fi
+
+PROJECT_NAME="${PROJECT_NAME:-unknown}"
+
+STATS=$(jq '
+[
+  ..
+  | objects
+  | select(
+      has("outcome")
+      and has("results")
+    )
+]
+|
+{
+  total: length,
+
+  passed:
+    (map(select(.outcome=="expected"))
+    | length),
+
+  failed:
+    (map(select(.outcome=="unexpected"))
+    | length),
+
+  flaky:
+    (map(select(.outcome=="flaky"))
+    | length),
+
+  skipped:
+    (map(select(.outcome=="skipped"))
+    | length)
+}
+' "$RESULT_FILE")
+
+TOTAL=$(echo "$STATS" | jq -r '.total')
+PASSED=$(echo "$STATS" | jq -r '.passed')
+FAILED=$(echo "$STATS" | jq -r '.failed')
+FLAKY=$(echo "$STATS" | jq -r '.flaky')
+SKIPPED=$(echo "$STATS" | jq -r '.skipped')
+
+if [ "$FAILED" -gt 0 ]; then
+  STATUS="FAIL"
+elif [ "$FLAKY" -gt 0 ]; then
+  STATUS="FLAKY"
+else
+  STATUS="PASS"
+fi
+
+cat > "${SUMMARY_DIR}/${PROJECT_NAME}.json" <<EOF
+{
+  "browser": "${PROJECT_NAME}",
+  "status": "${STATUS}",
+  "total": ${TOTAL},
+  "passed": ${PASSED},
+  "failed": ${FAILED},
+  "flaky": ${FLAKY},
+  "skipped": ${SKIPPED},
+  "generatedAt": "$(date -u +%FT%TZ)"
+}
+EOF
+
+echo "Summary Generated:"
+cat "${SUMMARY_DIR}/${PROJECT_NAME}.json"

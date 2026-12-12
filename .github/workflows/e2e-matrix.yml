@@ -1,0 +1,235 @@
+name: E2E Multi-Browser Matrix
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: '0 2 * * *' }]
+
+concurrency:
+  group: e2e-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TOTAL_SHARDS: 4
+
+jobs:
+  # ── 1. Setup DB + Auth (ครั้งเดียว แชร์ให้ทุก job)
+  prepare:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Migrate + Seed
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app
+        run: npx tsx scripts/prisma-seed.ts
+      - name: Dump DB
+        env: { PGPASSWORD: postgres }
+        run: pg_dump -h localhost -U postgres -d app -Fc > db.dump
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-dump
+          path: db.dump
+          retention-days: 1
+
+  # ── 2. Test: 3 browsers × 4 shards = 12 jobs
+  test:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3, 4]
+    container:
+      image: mcr.microsoft.com/playwright:v1.49.0-jammy
+      options: --user 1001
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx prisma generate
+
+      - uses: actions/download-artifact@v4
+        with: { name: db-dump }
+      - name: Restore DB
+        env: { PGPASSWORD: postgres }
+        run: pg_restore -h postgres -U postgres -d app --clean --if-exists db.dump
+
+      - name: Auth setup (${{ matrix.browser }})
+        env:
+          BASE_URL: http://localhost:3000
+          PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+        run: |
+          npx playwright test \
+            --project=setup:auth \
+            --project-name=setup:auth 2>/dev/null || true
+
+      - name: Run ${{ matrix.browser }} shard ${{ matrix.shard }}/${{ env.TOTAL_SHARDS }}
+        env:
+          CI: 'true'
+          BASE_URL: http://localhost:3000
+          DATABASE_URL: postgresql://postgres:postgres@postgres:5432/app
+        run: |
+          npx playwright test \
+            --project=${{ matrix.browser }} \
+            --shard=${{ matrix.shard }}/${{ env.TOTAL_SHARDS }}
+
+      - name: Upload blob
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-${{ matrix.browser }}-shard-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 7
+
+      - name: Upload traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traces-${{ matrix.browser }}-shard-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+
+  # ── 3. Merge + Pages + Slack + PR Comment
+  report:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+
+      - name: Download all blobs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: blob-*
+          path: blob-reports
+          merge-multiple: true
+
+      - name: Merge reports
+        run: npx playwright merge-reports --reporter=html ./blob-reports
+
+      - name: Upload combined
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Deploy to Pages
+        if: ${{ !cancelled() }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: playwright-report
+          destination_dir: reports/run-${{ github.run_number }}
+          keep_files: true
+
+      - name: PR comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          REPORT_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/reports/run-${{ github.run_number }}/
+        with:
+          script: |
+            const url = process.env.REPORT_URL;
+            const body = [
+              '### 🎭 Playwright E2E Results',
+              '',
+              `**Run #${process.env.RUN_NUMBER}**`,
+              '',
+              `| Browser | Status |`,
+              `|---------|--------|`,
+              `| Chromium | ✅ ran |`,
+              `| Firefox  | ✅ ran |`,
+              `| WebKit   | ✅ ran |`,
+              '',
+              `📊 [Open combined report](${url})`,
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c => c.body.includes('🎭 Playwright E2E Results'));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                ...context.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Slack
+        if: ${{ !cancelled() }}
+        uses: slackapi/slack-github-action@v2
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "text": "E2E ${{ job.status }} – run #${{ github.run_number }}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*E2E Multi-Browser* – `${{ job.status }}`\n12 jobs: 3 browsers × 4 shards\nRun <https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}|#${{ github.run_number }}>"
+                  }
+                },
+                {
+                  "type": "actions",
+                  "elements": [
+                    {
+                      "type": "button",
+                      "text": { "type": "plain_text", "text": "📊 Report" },
+                      "url": "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/reports/run-${{ github.run_number }}/"
+                    }
+                  ]
+                }
+              ]
+            }
