@@ -1,24 +1,85 @@
-@@ -1,23 +0,0 @@
-export async function callOpenRouter({messages, model}) {
-  return await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
-      "HTTP-Referer": "https://github.com/zyntromedia/agent-hub",
+type ChatMessage = {
+  role: "system" | "user" | "assistant";
+  content: string;
+};
+
+interface OpenRouterRequest {
+  model: string;
+  messages: ChatMessage[];
+  max_tokens?: number;
+  temperature?: number;
+  response_format?: { type: "json" | "json_object" | "text" };
+}
+
+interface OpenRouterResponse {
+  choices: Array<{ message: { content: string } }>;
+  usage: { total_tokens: number };
+}
+
+export async function callOpenRouter(
+  request: OpenRouterRequest,
+): Promise<OpenRouterResponse> {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) {
+    throw new Error("Missing OPENROUTER_API_KEY");
+  }
+
+  const responseFormat =
+    request.response_format?.type === "json"
+      ? { type: "json_object" }
+      : request.response_format;
+
+  const response = await fetch(
+    "https://openrouter.ai/api/v1/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://github.com/zyntromedia/agent-hub",
+      },
+      body: JSON.stringify({
+        ...request,
+        response_format: responseFormat,
+        usage: { include: true },
+      }),
     },
-    body: JSON.stringify({
-      model: model,
-      messages: messages,
-      
-      // 1. ตัด token ขาเข้า
-      max_tokens: 512, // จำกัดคำตอบ ไม่ให้ยืด
-      temperature: 0.3, // ต่ำ = ตอบตรง ประหยัดรอบแก้
-      
-      // 2. ใช้ cache ของ OpenRouter
-      usage: { include: true },
-      
-      // 3. Force JSON ตอนที่ทำได้
-      response_format: { type: "json_object" } // ลด token อธิบาย
-    })
-  })
-} No newline at end of file
+  );
+
+  if (!response.ok) {
+    throw new Error(`OpenRouter request failed (${response.status})`);
+  }
+
+  const result: unknown = await response.json();
+  if (
+    typeof result !== "object" ||
+    result === null ||
+    !("choices" in result) ||
+    !Array.isArray(result.choices) ||
+    !("usage" in result) ||
+    typeof result.usage !== "object" ||
+    result.usage === null ||
+    !("total_tokens" in result.usage) ||
+    typeof result.usage.total_tokens !== "number"
+  ) {
+    throw new Error("OpenRouter returned an invalid response");
+  }
+
+  const firstChoice: unknown = result.choices[0];
+  if (
+    typeof firstChoice !== "object" ||
+    firstChoice === null ||
+    !("message" in firstChoice) ||
+    typeof firstChoice.message !== "object" ||
+    firstChoice.message === null ||
+    !("content" in firstChoice.message) ||
+    typeof firstChoice.message.content !== "string"
+  ) {
+    throw new Error("OpenRouter returned no assistant message");
+  }
+
+  return {
+    choices: [{ message: { content: firstChoice.message.content } }],
+    usage: { total_tokens: result.usage.total_tokens },
+  };
+}
