@@ -1,0 +1,8 @@
+{
+  "name": "Agent Hub - Fullstack",
+  "description": "Project profile manifest for full-stack work; not a native VS Code exported profile.",
+  "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "GitHub.copilot", "GitHub.copilot-chat", "GitHub.vscode-github-actions", "ms-azuretools.vscode-containers", "ms-python.python", "ms-python.debugpy", "ms-python.vscode-pylance", "redhat.vscode-yaml"],
+  "recommendedTasks": ["Node: Lint", "Node: Typecheck", "Node: Unit Tests", "Node: E2E Tests", "Node: Build", "Python: Pytest (if configured)", "Workspace: Validate"],
+  "focus": ["Frontend", "Backend", "API integration", "CI/CD"],
+  "verification": "Use only tasks supported by the checked-out repository configuration."
+}

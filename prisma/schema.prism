@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  AGENT
+  USER
+}
+
+enum AgentStatus {
+  IDLE
+  RUNNING
+  ERROR
+  OFFLINE
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions AgentSession[]
+  inbox    InboxItem[]
+
+  @@index([email])
+}
+
+model Agent {
+  id          String         @id @default(uuid())
+  name        String
+  description String?
+  model       String         // e.g., "gpt-4o", "claude-3-opus"
+  status      AgentStatus    @default(IDLE)
+  config      Json?          // provider-specific config
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  sessions    AgentSession[]
+  tools       AgentTool[]
+  skills      AgentSkill[]
+
+  @@index([status])
+}
+
+model AgentSession {
+  id          String   @id @default(uuid())
+  agentId     String
+  userId      String?
+  title       String
+  status      String   @default("active") // active, completed, error
+  messages    Json?
+  createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+  agent       Agent    @relation(fields: [agentId], references: [id])
+  user        User?    @relation(fields: [userId], references: [id])
+
+  @@index([agentId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model AgentTool {
+  id          String   @id @default(uuid())
+  agentId     String
+  name        String
+  description String?
+  schema      Json?    // JSON schema for tool definition
+  config      Json?
+  createdAt   DateTime @default(now())
+
+  agent       Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, name])
+}
+
+model AgentSkill {
+  id          String   @id @default(uuid())
+  agentId     String
+  name        String
+  content     String   // SKILL.md or similar
+  version     String   @default("1.0.0")
+  createdAt   DateTime @default(now())
+
+  agent       Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, name])
+}
+
+model InboxItem {
+  id        String   @id @default(uuid())
+  userId    String
+  agentId   String?
+  title     String
+  body      String
+  status    String   @default("unread") // unread, read, resolved
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String
+  action    String   // create, update, delete, login
+  resource  String   // Agent, Session, User, etc.
+  resourceId String?
+  details   Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([resource, resourceId])
+  @@index([createdAt])
+}

@@ -1,16 +1,28 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
-    "version": "0.2.0",
-    "configurations": [
-        
-        {
-            "type": "dockerfile",
-            "request": "launch",
-            "name": "Docker: Build",
-            "dockerfile": "Dockerfile",
-            "contextPath": "${workspaceFolder}"
-        }
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Frontend: Vite (Chrome)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Backend: FastAPI (verify ASGI module)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--reload"],
+      "jinja": true
+    },
+    {
+      "name": "Docker: Build",
+      "type": "dockerfile",
+      "request": "launch",
+      "dockerfile": "Dockerfile",
+      "contextPath": "${workspaceFolder}"
+    }
+  ],
+  "compounds": []
 }

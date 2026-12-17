@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"Node: Lint","type":"shell","command":"pnpm","args":["run","lint"],"problemMatcher":[],"group":"build"},
+    {"label":"Node: Typecheck","type":"shell","command":"pnpm","args":["run","typecheck"],"problemMatcher":[],"group":"build"},
+    {"label":"Node: Unit Tests","type":"shell","command":"pnpm","args":["run","test:unit"],"problemMatcher":[],"group":"test"},
+    {"label":"Node: E2E Tests","type":"shell","command":"pnpm","args":["run","test"],"problemMatcher":[],"group":"test"},
+    {"label":"Node: Build","type":"shell","command":"pnpm","args":["run","build"],"problemMatcher":[],"group":"build"},
+    {"label":"Python: Pytest (if configured)","type":"shell","command":"python","args":["-m","pytest"],"problemMatcher":[],"group":"test"},
+    {"label":"Workspace: Validate","type":"shell","command":"python","args":[".vscode/scripts/validate-workspace.py"],"problemMatcher":[],"group":"test"},
+    {"label":"Workspace: Check Tools","type":"shell","command":"python","args":[".vscode/scripts/check-required-tools.py"],"problemMatcher":[],"group":"test"}
+  ]
+}

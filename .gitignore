@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Secrets
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test
+test-results/
+playwright-report/
+blob-reports/
+coverage/
+*.lcov
+
+# Baked / backup files
+*.bak
+*.backup
+*.old
+*.swp
+*.swo
+
+# Zips
+*.zip
+*.tar.gz
+*.tar.bz2
+zip/
+
+# Debug
+*.log
+
+# Prisma
+prisma/migrations/
+!prisma/migrations/.gitkeep
+
+# Cache
+.vite/
+.eslintcache
+.stylelintcache
+
+# Misc
+*.local
+.cache/
+tmp/
+temp/
+
+# Remove .bak files
+*.bak
+*.backup
+*.old

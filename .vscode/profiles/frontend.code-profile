@@ -1,0 +1,8 @@
+{
+  "name": "Agent Hub - Frontend",
+  "description": "Project profile manifest for frontend work; not a native VS Code exported profile.",
+  "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "GitHub.copilot", "GitHub.copilot-chat"],
+  "recommendedTasks": ["Node: Lint", "Node: Typecheck", "Node: Unit Tests", "Node: E2E Tests", "Node: Build"],
+  "focus": ["React", "TypeScript", "Vite", "UI testing"],
+  "verification": "Commands were matched to package.json scripts; confirm local tool versions before running."
+}
